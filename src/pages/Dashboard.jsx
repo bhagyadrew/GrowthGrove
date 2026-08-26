@@ -1,4 +1,27 @@
+import { useEffect, useState } from "react";
+import { collection, query, where, getDocs } from "firebase/firestore";
+import { db } from "../firebase";
+import { useAuth } from "../context/AuthContext";
+
 export default function Dashboard() {
+  const { user } = useAuth();
+  const [treeCount, setTreeCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchCount() {
+      const q = query(
+        collection(db, "sessions"),
+        where("uid", "==", user.uid),
+        where("completed", "==", true)
+      );
+      const snapshot = await getDocs(q);
+      setTreeCount(snapshot.size);
+      setLoading(false);
+    }
+    fetchCount();
+  }, [user]);
+
   return (
     <div className="min-h-screen bg-[#F3F1E7] p-6">
       <header className="mb-4">
@@ -13,7 +36,7 @@ export default function Dashboard() {
           🔥 1-day streak
         </span>
         <span className="bg-green-100 text-green-800 text-sm font-semibold px-3 py-1 rounded-full">
-          🌳 0 trees
+          🌳 {loading ? "..." : treeCount} trees
         </span>
       </div>
 

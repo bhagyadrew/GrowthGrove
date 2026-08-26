@@ -1,44 +1,82 @@
 import { useState, useEffect, useRef } from "react";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase";
+import { useAuth } from "../context/AuthContext";
 
 const TREE_TYPES = ["Oak", "Pine", "Cherry Blossom"];
 
 export default function StartSession() {
+  const { user } = useAuth();
   const [duration, setDuration] = useState(25);
   const [tree, setTree] = useState(TREE_TYPES[0]);
   const [secondsLeft, setSecondsLeft] = useState(0);
-  const [status, setStatus] = useState("idle"); // idle | running | success | failed
+  const [status, setStatus] = useState("idle");
+  const [saving, setSaving] = useState(false);
   const intervalRef = useRef(null);
 
-  // Countdown tick
   useEffect(() => {
     if (status !== "running") return;
-
     intervalRef.current = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(intervalRef.current);
-          setStatus("success");
+          handleSuccess();
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(intervalRef.current);
   }, [status]);
 
-  // Tab-switch / leave detection
   useEffect(() => {
     function handleVisibilityChange() {
       if (document.hidden && status === "running") {
         clearInterval(intervalRef.current);
-        setStatus("failed");
+        handleFail();
       }
     }
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () =>
       document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [status]);
+
+  async function handleSuccess() {
+    setStatus("success");
+    setSaving(true);
+    try {
+      await addDoc(collection(db, "sessions"), {
+        uid: user.uid,
+        treeId: tree,
+        durationPlannedMin: duration,
+        durationActualMin: duration,
+        completed: true,
+        interrupted: false,
+        startedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error("Failed to save session:", err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleFail() {
+    setStatus("failed");
+    try {
+      await addDoc(collection(db, "sessions"), {
+        uid: user.uid,
+        treeId: tree,
+        durationPlannedMin: duration,
+        durationActualMin: 0,
+        completed: false,
+        interrupted: true,
+        startedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error("Failed to save session:", err);
+    }
+  }
 
   function startSession() {
     setSecondsLeft(duration * 60);
@@ -47,7 +85,7 @@ export default function StartSession() {
 
   function giveUp() {
     clearInterval(intervalRef.current);
-    setStatus("failed");
+    handleFail();
   }
 
   function reset() {
@@ -108,10 +146,7 @@ export default function StartSession() {
           <p className="text-xs text-green-600 mb-6">
             Stay on this tab or your tree won't grow!
           </p>
-          <button
-            onClick={giveUp}
-            className="text-red-600 text-sm underline"
-          >
+          <button onClick={giveUp} className="text-red-600 text-sm underline">
             Give up
           </button>
         </div>
@@ -124,7 +159,7 @@ export default function StartSession() {
             Your {tree} grew!
           </h2>
           <p className="text-sm text-green-700 mb-6">
-            Session complete — {duration} minutes focused.
+            {saving ? "Saving..." : `Session complete — ${duration} minutes focused.`}
           </p>
           <button
             onClick={reset}
