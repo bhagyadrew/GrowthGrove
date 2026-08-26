@@ -31,28 +31,35 @@ export default function Dashboard() {
   const [treeCount, setTreeCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
-      const q = query(
-        collection(db, "sessions"),
-        where("uid", "==", user.uid),
-        where("completed", "==", true)
-      );
-      const snapshot = await getDocs(q);
+      try {
+        const q = query(
+          collection(db, "sessions"),
+          where("uid", "==", user.uid),
+          where("completed", "==", true)
+        );
+        const snapshot = await getDocs(q);
 
-      setTreeCount(snapshot.size);
+        setTreeCount(snapshot.size);
 
-      const sessionDates = new Set();
-      snapshot.docs.forEach((doc) => {
-        const data = doc.data();
-        if (data.startedAt?.toDate) {
-          sessionDates.add(toLocalDateString(data.startedAt.toDate()));
-        }
-      });
+        const sessionDates = new Set();
+        snapshot.docs.forEach((doc) => {
+          const data = doc.data();
+          if (data.startedAt?.toDate) {
+            sessionDates.add(toLocalDateString(data.startedAt.toDate()));
+          }
+        });
 
-      setStreak(calculateStreak(sessionDates));
-      setLoading(false);
+        setStreak(calculateStreak(sessionDates));
+      } catch (err) {
+        console.error(err);
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
     }
     fetchData();
   }, [user]);
@@ -65,6 +72,12 @@ export default function Dashboard() {
         </p>
         <h1 className="text-3xl font-bold text-green-950">Your grove 🌱</h1>
       </header>
+
+      {error && (
+        <p className="text-red-600 text-sm mb-4">
+          Couldn't load your data. Check your connection and refresh.
+        </p>
+      )}
 
       <div className="flex gap-2 mb-6">
         <span className="bg-amber-100 text-amber-800 text-sm font-semibold px-3 py-1 rounded-full">

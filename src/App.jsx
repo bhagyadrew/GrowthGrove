@@ -21,7 +21,7 @@ function NavBar() {
   }
 
   return (
-    <nav className="flex gap-4 p-4 bg-white shadow-sm text-sm font-semibold text-green-800 items-center">
+    <nav className="flex flex-wrap gap-3 sm:gap-4 p-4 bg-white shadow-sm text-sm font-semibold text-green-800 items-center">
       <Link to="/">Dashboard</Link>
       <Link to="/session">Start Session</Link>
       <Link to="/grove">Grove</Link>

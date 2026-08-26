@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState("login"); // login | signup
+  const [mode, setMode] = useState("login");
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -29,10 +29,10 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F1E7] p-6 flex items-center justify-center">
+    <div className="min-h-screen forest-bg flex items-center justify-center">
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-2xl p-8 w-full max-w-sm shadow-sm"
+        className="bg-white/90 rounded-2xl p-8 w-full max-w-sm shadow-sm"
       >
         <h1 className="text-2xl font-bold text-green-950 mb-6">
           {mode === "login" ? "Log in" : "Sign up"}
@@ -40,6 +40,7 @@ export default function Login() {
 
         <input
           type="email"
+          aria-label="Email address"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -48,6 +49,7 @@ export default function Login() {
         />
         <input
           type="password"
+          aria-label="Password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
