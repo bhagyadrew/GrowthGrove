@@ -3,6 +3,7 @@ import { signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import useReminder from "./hooks/useReminder";
 import Dashboard from "./pages/Dashboard";
 import StartSession from "./pages/StartSession";
 import Grove from "./pages/Grove";
@@ -12,6 +13,7 @@ import Login from "./pages/Login";
 function NavBar() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  useReminder(user);
 
   async function handleLogout() {
     await signOut(auth);

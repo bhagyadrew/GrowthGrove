@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../context/AuthContext";
+import Tree from "../components/Tree";
 
 export default function Grove() {
   const { user } = useAuth();
@@ -23,8 +24,11 @@ export default function Grove() {
   }, [user]);
 
   return (
-    <div className="min-h-screen bg-[#F3F1E7] p-6">
-      <h1 className="text-3xl font-bold text-green-950 mb-6">Your Grove</h1>
+    <div className="min-h-screen forest-bg p-6">
+      <h1 className="text-3xl font-bold text-green-950 mb-2">Your Grove</h1>
+      <p className="text-green-700 text-sm mb-6">
+        {trees.length} tree{trees.length !== 1 ? "s" : ""} grown so far
+      </p>
 
       {loading && <p className="text-green-700 text-sm">Loading your grove...</p>}
 
@@ -34,12 +38,9 @@ export default function Grove() {
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 bg-white/50 rounded-3xl p-8">
         {trees.map((t, i) => (
-          <div key={i} className="bg-green-100 rounded-2xl p-4 text-center">
-            🌳
-            <p className="text-xs mt-1 text-green-700">{t.treeId}</p>
-          </div>
+          <Tree key={i} type={t.treeId} delay={i * 0.15} />
         ))}
       </div>
     </div>
