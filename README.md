@@ -4,8 +4,6 @@ A gamified study and productivity web app — grow a real tree, live, as you foc
 
 🔗 **Live demo:** [growth-grove.vercel.app](https://growth-grove.vercel.app)
 
-[GrowthGrove screenshot](./screenshot.png)
-
 ## The problem
 
 Like a lot of people, I kept losing focus mid-study-session — tab-switching to check messages, "just for a second," and losing 20 minutes. I wanted something that made staying focused feel rewarding instead of just restrictive, inspired by apps like Forest but built from scratch as a way to learn full-stack development properly.
